@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>IRONCLAD MUSIC BLUEPRINT</title>
+    <style>
+        :root {
+            --cad-blue: #004488;
+            --line-white: rgba(255, 255, 255, 0.2);
+            --heavy-white: #ffffff;
+            --safety-orange: #ff6600;
+            --blueprint-cyan: #00ffff;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--cad-blue);
+            /* The Structural Grid */
+            background-image: 
+                linear-gradient(var(--line-white) 1px, transparent 1px),
+                linear-gradient(90deg, var(--line-white) 1px, transparent 1px),
+                linear-gradient(rgba(255,255,255,0.05) 5px, transparent 5px),
+                linear-gradient(90deg, rgba(255,255,255,0.05) 5px, transparent 5px);
+            background-size: 50px 50px, 50px 50px, 10px 10px, 10px 10px;
+            color: var(--heavy-white);
+            font-family: 'Courier New', monospace;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* HEADER SECTION - The Title Block */
+        header {
+            border-bottom: 3px double var(--heavy-white);
+            padding: 15px;
+            background: rgba(0,0,0,0.4);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .title-block h1 {
+            margin: 0;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* WORKSPACE - The Layout Table */
+        #workspace {
+            flex: 1;
+            overflow: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .section-frame {
+            border: 2px solid var(--heavy-white);
+            padding: 10px;
+            position: relative;
+            background: rgba(255,255,255,0.02);
+        }
+
+        .section-tag {
+            position: absolute;
+            top: -12px;
+            left: 10px;
+            background: var(--cad-blue);
+            padding: 0 10px;
+            font-weight: bold;
+            color: var(--safety-orange);
+            border: 1px solid var(--heavy-white);
+        }
+
+        .grid-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        /* THE CHORD BLOCK */
+        .measure-block {
+            border: 1px solid var(--line-white);
+            aspect-ratio: 1/1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .measure-block:active {
+            background: var(--safety-orange);
+            color: black;
+        }
+
+        .chord-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .measure-id {
+            font-size: 0.6rem;
+            opacity: 0.6;
+            margin-top: 5px;
+        }
+
+        /* TOOLBAR - The Tool Belt */
+        .tool-belt {
+            background: #111;
+            padding: 15px;
+            border-top: 3px solid var(--safety-orange);
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+        }
+
+        .tool {
+            padding: 10px 20px;
+            border: 1px solid var(--heavy-white);
+            background: none;
+            color: white;
+            font-family: inherit;
+            white-space: nowrap;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+
+        .active-tool {
+            background: var(--safety-orange);
+            color: black;
+            border-color: var(--safety-orange);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="title-block">
+        <h1>Sheet: A-101 / Song Layout</h1>
+        <small>Ref: HeartForge_Blueprint</small>
+    </div>
+    <div id="status" style="color:var(--blueprint-cyan)">SYSTEM: READY</div>
+</header>
+
+<main id="workspace">
+    </main>
+
+<nav class="tool-belt">
+    <button class="tool active-tool" onclick="setChord('C')">C-Major</button>
+    <button class="tool" onclick="setChord('G')">G-Major</button>
+    <button class="tool" onclick="setChord('Am')">A-Minor</button>
+    <button class="tool" onclick="setChord('F')">F-Major</button>
+    <button class="tool" style="border-color:var(--safety-orange)" onclick="addFrame()">+ ADD FRAME</button>
+</nav>
+
+<script>
+    let currentChord = 'C';
+    let frameCount = 0;
+
+    function setChord(c) {
+        currentChord = c;
+        // Visual feedback for tool selection
+        document.querySelectorAll('.tool').forEach(btn => {
+            btn.classList.remove('active-tool');
+            if(btn.innerText.includes(c)) btn.classList.add('active-tool');
+        });
+    }
+
+    function addFrame() {
+        frameCount++;
+        const ws = document.getElementById('workspace');
+        const frame = document.createElement('div');
+        frame.className = 'section-frame';
+        frame.innerHTML = `
+            <div class="section-tag">FRAME-${frameCount}</div>
+            <div class="grid-row">
+                ${[1,2,3,4].map(i => `
+                    <div class="measure-block" onclick="placeComponent(this)">
+                        <div class="chord-name">-</div>
+                        <div class="measure-id">REF:0${i}</div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+        ws.appendChild(frame);
+        // Scroll to bottom on iPad
+        ws.scrollTop = ws.scrollHeight;
+    }
+
+    function placeComponent(el) {
+        const display = el.querySelector('.chord-name');
+        display.innerText = currentChord;
+        el.style.borderColor = 'var(--blueprint-cyan)';
+        el.style.color = 'var(--blueprint-cyan)';
+    }
+
+    // Initialize first frame
+    addFrame();
+</script>
+
+</body>
+</html>
